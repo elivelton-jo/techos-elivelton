@@ -1,0 +1,7 @@
+import { api, requireSession, bindLogout, escapeHtml } from '../services/api.js';
+requireSession(); bindLogout();
+const tbody = document.getElementById('clientes-table'); const message = document.getElementById('cliente-message');
+async function load() { const rows = await api('/clientes'); tbody.innerHTML = rows.length ? rows.map(c => `<tr><td>${escapeHtml(c.nome)}</td><td>${escapeHtml(c.telefone)}</td><td>${escapeHtml(c.email || '—')}</td><td><button class="button secondary" data-delete="${Number(c.id)}" type="button">Excluir</button></td></tr>`).join('') : '<tr><td colspan="4" class="empty-state">Nenhum cliente cadastrado.</td></tr>'; }
+document.getElementById('cliente-form').addEventListener('submit', async e => { e.preventDefault(); const f=e.currentTarget; try { await api('/clientes',{method:'POST',body:JSON.stringify({nome:f.nome.value,telefone:f.telefone.value,email:f.email.value})}); message.textContent='Cliente cadastrado.'; message.className='form-message success'; f.reset(); await load(); } catch(err){message.textContent=err.message;} });
+tbody.addEventListener('click', async e => { const btn=e.target.closest('[data-delete]'); if(!btn) return; if(!confirm('Excluir este cliente? A exclusão pode ser impedida se houver registros vinculados.')) return; try { await api(`/clientes/${btn.dataset.delete}`,{method:'DELETE'}); message.textContent='Cliente removido.'; message.className='form-message success'; await load(); } catch(err){message.textContent=err.message;} });
+load().catch(e=>message.textContent=e.message);

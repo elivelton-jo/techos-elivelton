@@ -1,0 +1,175 @@
+openapi: 3.0.3
+info:
+  title: TechOS API
+  version: 1.0.0
+  description: API de gestão de clientes, equipamentos e ordens de serviço da TechServices.
+servers:
+  - url: http://localhost:3000/api
+    description: Ambiente local
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Envelope:
+      type: object
+      properties:
+        sucesso: { type: boolean }
+        dados: { nullable: true }
+        mensagem: { type: string }
+    OrdemServicoInput:
+      type: object
+      required: [clienteId, equipamentoId, descricaoDefeito]
+      properties:
+        clienteId: { type: integer, example: 1 }
+        equipamentoId: { type: integer, example: 1 }
+        descricaoDefeito: { type: string, example: Equipamento não liga }
+        valorServico: { type: number, minimum: 0, example: 150.00 }
+paths:
+  /health:
+    get:
+      security: []
+      summary: Verifica a disponibilidade da API
+      responses:
+        '200': { description: API operacional }
+  /auth/login:
+    post:
+      security: []
+      summary: Autentica usuário e retorna JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, senha]
+              properties:
+                email: { type: string, format: email }
+                senha: { type: string, format: password }
+      responses:
+        '200': { description: Login realizado }
+        '401': { description: Credenciais inválidas }
+        '400': { description: Dados obrigatórios ausentes }
+  /auth/me:
+    get:
+      summary: Retorna o usuário autenticado
+      responses:
+        '200': { description: Usuário autenticado }
+        '401': { description: Token ausente ou inválido }
+  /dashboard:
+    get:
+      summary: Retorna indicadores do painel
+      responses:
+        '200': { description: Indicadores retornados }
+        '401': { description: Não autenticado }
+  /clientes:
+    get:
+      summary: Lista clientes
+      responses:
+        '200': { description: Lista de clientes }
+    post:
+      summary: Cadastra cliente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nome, telefone]
+              properties:
+                nome: { type: string }
+                telefone: { type: string }
+                email: { type: string, format: email, nullable: true }
+      responses:
+        '201': { description: Cliente cadastrado }
+        '400': { description: Dados inválidos }
+  /clientes/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    get:
+      summary: Consulta cliente por ID
+      responses:
+        '200': { description: Cliente encontrado }
+        '404': { description: Cliente não encontrado }
+    put:
+      summary: Atualiza cliente
+      responses:
+        '200': { description: Cliente atualizado }
+        '404': { description: Cliente não encontrado }
+    delete:
+      summary: Remove cliente
+      responses:
+        '200': { description: Cliente removido }
+        '404': { description: Cliente não encontrado }
+  /equipamentos:
+    get:
+      summary: Lista equipamentos
+      responses:
+        '200': { description: Lista retornada }
+    post:
+      summary: Cadastra equipamento
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [clienteId, modelo]
+              properties:
+                clienteId: { type: integer }
+                modelo: { type: string }
+                numeroSerie: { type: string, nullable: true }
+      responses:
+        '201': { description: Equipamento cadastrado }
+        '400': { description: Dados inválidos }
+  /equipamentos/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    put:
+      summary: Atualiza equipamento
+      responses:
+        '200': { description: Equipamento atualizado }
+    delete:
+      summary: Remove equipamento
+      responses:
+        '200': { description: Equipamento removido }
+  /os:
+    get:
+      summary: Lista ordens de serviço
+      parameters:
+        - { name: status, in: query, required: false, schema: { type: string, enum: [ABERTA, EM_ANDAMENTO, CONCLUIDA] } }
+      responses:
+        '200': { description: Lista de ordens }
+    post:
+      summary: Abre ordem de serviço
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OrdemServicoInput' }
+      responses:
+        '201': { description: Ordem criada }
+        '400': { description: Dados inválidos }
+  /os/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    get:
+      summary: Consulta ordem de serviço
+      responses:
+        '200': { description: Ordem encontrada }
+        '404': { description: Ordem não encontrada }
+    put:
+      summary: Atualiza status, técnico, valor ou descrição da ordem
+      responses:
+        '200': { description: Ordem atualizada }
+        '400': { description: Dados inválidos }
+        '404': { description: Ordem não encontrada }
+    delete:
+      summary: Remove ordem de serviço
+      responses:
+        '200': { description: Ordem removida }
+        '404': { description: Ordem não encontrada }
