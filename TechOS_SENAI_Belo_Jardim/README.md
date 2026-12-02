@@ -1,135 +1,248 @@
-![TechOS CI](https://github.com/elivelton-jo/techos-senai-belo-jardim/actions/workflows/ci.yml/badge.svg?branch=main)
+![TechOS CI](https://github.com/elivelton-jo/techos-elivelton/actions/workflows/ci.yml/badge.svg?branch=main)
+
 # TechOS — Gestão de Ordens de Serviço
 
-Projeto acadêmico desenvolvido para a Unidade Curricular **Desenvolvimento de Sistemas — SENAI PE, Unidade Belo Jardim**.  
-**Docente:** Ryan Oliveira  
-**Stack:** Node.js 20+, Express, HTML5, CSS3, JavaScript e MySQL.
+Sistema web acadêmico para gerenciamento de clientes, equipamentos e ordens de serviço da TechServices.
 
-> Este repositório contém a aplicação e os artefatos técnicos iniciais. Para uma entrega acadêmica completa, ainda é necessário executar no seu ambiente, registrar as evidências reais, publicar no GitHub, validar CI, realizar deploy HTTPS e enviar o link no Google Classroom.
+## Identificação acadêmica
+
+- **Aluno:** José Elivelton
+- **Instituição:** SENAI PE — Unidade Belo Jardim
+- **Curso:** Técnico em Desenvolvimento de Sistemas
+- **Docente responsável:** Ryan Oliveira
+- **Unidade Curricular:** Desenvolvimento de Sistemas — Projeto TechOS
+
+**Repositório:** [elivelton-jo/techos-elivelton](https://github.com/elivelton-jo/techos-elivelton)
+
+## Sobre o projeto
+
+O TechOS é uma aplicação cliente-servidor composta por uma interface web, uma API REST em Node.js/Express e um banco de dados relacional MySQL. O sistema foi desenvolvido como projeto acadêmico individual, com organização inspirada na arquitetura MVC.
 
 ## Funcionalidades
-- Login com senha protegida por bcrypt e token JWT com expiração configurável.
-- Painel com indicadores de ordens e clientes.
-- CRUD de clientes e equipamentos.
-- Abertura, consulta, atualização de status e exclusão de ordens de serviço.
-- Validação de vínculo entre cliente e equipamento.
-- API REST com respostas JSON padronizadas e consultas SQL parametrizadas.
-- Interface responsiva com páginas de login, dashboard, clientes, equipamentos e nova OS.
 
-## Requisitos
+- Autenticação de usuários com senha verificada por bcrypt e emissão de token JWT.
+- Dashboard com indicadores de ordens de serviço, clientes e atendimentos recentes.
+- Cadastro, consulta, atualização e exclusão de clientes.
+- Cadastro, listagem, atualização e exclusão de equipamentos vinculados a clientes.
+- Abertura, consulta, listagem, filtragem por status, atualização e exclusão de ordens de serviço.
+- Validação do vínculo entre cliente e equipamento na abertura de uma ordem.
+- Proteção das rotas privadas por JWT.
+- Respostas JSON padronizadas e consultas SQL parametrizadas.
+- Interface web para login, dashboard e gerenciamento dos registros.
+- Documentação OpenAPI e interface Swagger UI.
+
+## Tecnologias
+
+- Node.js 20 ou superior
+- Express 4
+- JavaScript
+- HTML5 e CSS3
+- MySQL 8 ou compatível
+- mysql2
+- bcryptjs
+- jsonwebtoken
+- dotenv
+- Helmet e CORS
+- Swagger UI Express e YAML
+- Git, GitHub e GitHub Actions
+
+## Estrutura do repositório
+
+O repositório Git contém a aplicação dentro da pasta `TechOS_SENAI_Belo_Jardim`. A pipeline do GitHub Actions fica na raiz do repositório.
+
+```text
+techos-elivelton/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── README.md
+└── TechOS_SENAI_Belo_Jardim/
+    ├── .env.example
+    ├── package.json
+    ├── package-lock.json
+    ├── docs/
+    ├── scripts/
+    ├── src/
+    │   ├── config/
+    │   ├── controllers/
+    │   ├── factories/
+    │   ├── middlewares/
+    │   ├── models/
+    │   ├── patterns/
+    │   ├── repositories/
+    │   ├── routes/
+    │   ├── utils/
+    │   └── views/
+    └── tests/
+```
+
+## Requisitos para execução local
+
 - Node.js 20 ou superior e npm.
-- MySQL 8.0+ (pode usar o serviço MySQL do XAMPP).
-- VS Code recomendado.
-- MySQL Workbench ou phpMyAdmin recomendado para importar o banco.
+- MySQL 8 ou compatível. O MySQL do XAMPP pode ser utilizado.
+- Visual Studio Code (recomendado).
+- MySQL Workbench ou phpMyAdmin para executar o script SQL.
 
-## Instalação local
+## Instalação e execução no Windows PowerShell
 
-### 1. Preparar o banco
-1. Inicie o serviço **MySQL** no XAMPP (Apache não é necessário para esta versão Node.js).
-2. Abra MySQL Workbench ou phpMyAdmin.
-3. Execute o conteúdo de `docs/schema.sql`. O script cria o banco `techos_db` e as quatro tabelas.
+Execute os comandos abaixo no terminal aberto nesta pasta (a pasta que contém `package.json`). Se você estiver na raiz externa do repositório, entre primeiro em `TechOS_SENAI_Belo_Jardim`.
 
-### 2. Configurar variáveis
-No terminal, na raiz do projeto:
+### 1. Preparar o banco de dados
 
-```bash
+1. Inicie o serviço MySQL no XAMPP.
+2. Abra o MySQL Workbench ou phpMyAdmin.
+3. Execute o arquivo `docs/schema.sql` para criar o banco `techos_db` e suas tabelas.
+
+### 2. Configurar o ambiente
+
+Instale as dependências:
+
+```powershell
 npm install
 ```
 
-Copie `.env.example` para `.env` (no Windows PowerShell: `Copy-Item .env.example .env`; no Prompt de Comando: `copy .env.example .env`) e ajuste usuário/senha do MySQL. Defina um `JWT_SECRET` longo e aleatório.
+Crie o arquivo de ambiente a partir do modelo:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Edite o `.env` com os dados da sua instalação MySQL. Para uma instalação local padrão do XAMPP, os valores geralmente são:
+
+```env
+APP_PORT=3000
+NODE_ENV=development
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_NAME=techos_db
+DB_USER=root
+DB_PASS=
+JWT_SECRET=defina_uma_chave_aleatoria_forte_com_no_minimo_32_caracteres
+JWT_EXPIRES_IN=8h
+CORS_ORIGIN=http://localhost:3000
+```
+
+Ajuste `DB_PASS` caso o usuário MySQL tenha senha. **Nunca envie o arquivo `.env` ao GitHub.**
 
 ### 3. Criar dados de demonstração
 
-```bash
+```powershell
 npm run db:seed
 ```
 
-O script cria usuário administrador e dados de exemplo caso ainda não existam.
+O script cria os registros de demonstração quando ainda não existem.
 
-**Acesso local de demonstração:** `admin@techos.local` / `TechOS@2026!`. Essa senha é exclusivamente didática/local. Troque-a antes de qualquer publicação ou uso real e não reutilize em outros serviços.
+**Credenciais locais de demonstração:** `admin@techos.local` / `TechOS@2026!`.
 
-### 4. Iniciar aplicação
+Essa senha é apenas para demonstração local. Troque-a antes de qualquer uso real. O script de seed não redefine a senha de uma conta administradora já existente.
 
-```bash
+### 4. Iniciar a aplicação
+
+```powershell
 npm run dev
 ```
 
-Acesse `http://localhost:3000`. Para iniciar sem modo de observação, use `npm start`.
+Acesse a aplicação em <http://localhost:3000>.
 
-## Testes
+Para iniciar sem modo de observação, utilize:
 
-```bash
+```powershell
+npm start
+```
+
+## Documentação da API
+
+A especificação OpenAPI está em `docs/openapi.yaml`. Com o servidor local em execução, a interface Swagger UI fica disponível em:
+
+<http://localhost:3000/api-docs>
+
+A API utiliza o envelope JSON padronizado com os campos `sucesso`, `dados` e `mensagem`.
+
+### Endpoints principais
+
+| Método | Endpoint | Descrição | Autenticação |
+|---|---|---|---|
+| GET | `/api/health` | Verifica disponibilidade | Não |
+| POST | `/api/auth/login` | Autentica e retorna JWT | Não |
+| GET | `/api/auth/me` | Retorna usuário autenticado | JWT |
+| GET | `/api/dashboard` | Retorna indicadores | JWT |
+| GET, POST | `/api/clientes` | Lista e cadastra clientes | JWT |
+| GET, PUT, DELETE | `/api/clientes/{id}` | Consulta, atualiza e remove cliente | JWT |
+| GET, POST | `/api/equipamentos` | Lista e cadastra equipamentos | JWT |
+| PUT, DELETE | `/api/equipamentos/{id}` | Atualiza e remove equipamento | JWT |
+| GET, POST | `/api/os` | Lista e abre ordens de serviço | JWT |
+| GET, PUT, DELETE | `/api/os/{id}` | Consulta, atualiza e remove OS | JWT |
+
+## Testes e qualidade
+
+Execute os testes automatizados:
+
+```powershell
 npm test
 ```
 
-Os testes automatizados cobrem login válido, rejeição de credencial inválida, bloqueio de rota privada sem JWT e criação/listagem de OS. Eles usam repositórios simulados; a validação de banco real deve ser feita também no ambiente local.
+A suíte executada durante o desenvolvimento apresentou **4 testes aprovados e 0 falhas**.
 
-## Endpoints principais
-Todas as rotas abaixo, exceto health e login, exigem `Authorization: Bearer <token>`.
+Para gerar o relatório de cobertura com o Node.js:
 
-| Método | Endpoint | Descrição |
-|---|---|---|
-| GET | `/api/health` | Verifica API |
-| POST | `/api/auth/login` | Autentica e retorna JWT |
-| GET | `/api/auth/me` | Usuário autenticado |
-| GET | `/api/dashboard` | Indicadores |
-| GET/POST | `/api/clientes` | Lista/cria clientes |
-| GET/PUT/DELETE | `/api/clientes/:id` | Consulta/atualiza/remove cliente |
-| GET/POST | `/api/equipamentos` | Lista/cria equipamentos |
-| PUT/DELETE | `/api/equipamentos/:id` | Atualiza/remove equipamento |
-| GET/POST | `/api/os` | Lista/cria ordens de serviço |
-| GET/PUT/DELETE | `/api/os/:id` | Consulta/atualiza/remove OS |
-
-Documentação OpenAPI: `docs/openapi.yaml`. Coleção Postman: `docs/techosapi.postman_collection.json`.
-
-## Estrutura do projeto
-
-```text
-TechOS/
-├── .github/workflows/ci.yml
-├── docs/                 # requisitos, arquitetura, DER, SQL, API e relatórios
-├── scripts/              # seed e reset de dados de demonstração
-├── src/
-│   ├── config/            # pool MySQL
-│   ├── controllers/       # regras de requisição
-│   ├── factories/         # Factory de OS
-│   ├── middlewares/       # JWT e tratamento de erros
-│   ├── models/            # entidades POO
-│   ├── patterns/          # Singleton
-│   ├── repositories/      # consultas parametrizadas
-│   ├── routes/            # endpoints REST
-│   └── views/             # frontend web
-└── tests/                 # testes automatizados
+```powershell
+node --test --experimental-test-coverage
 ```
 
+Na execução registrada durante o desenvolvimento, foram observadas as seguintes métricas:
+
+| Métrica | Resultado registrado |
+|---|---:|
+| Cobertura de linhas | 73,07% |
+| Cobertura de ramificações | 63,51% |
+| Cobertura de funções | 34,78% |
+
+Foi realizado também um teste local do endpoint `GET /api/health` com Autocannon, usando 20 conexões por 5 segundos. Na execução registrada: aproximadamente 80.000 requisições em 5,03 segundos, média de 15.935,2 requisições por segundo, latência média de 0,77 ms e máxima de 65 ms. Esses números representam somente aquela execução local do endpoint de saúde; não são garantia de desempenho dos demais endpoints nem de produção.
+
+## Integração Contínua
+
+O workflow `TechOS CI Pipeline` está configurado em `.github/workflows/ci.yml`, com execução em `push` e `pull_request`. A pipeline foi executada e confirmada com sucesso durante o desenvolvimento.
+
 ## Segurança e boas práticas
-- `.env` está no `.gitignore`; nunca publique credenciais.
-- Senhas são armazenadas com bcrypt (custo 10 no seed).
-- SQL é executado com parâmetros (`?`) por `mysql2`.
-- JWT é obrigatório nas rotas privadas.
-- Em produção, use HTTPS, segredo JWT exclusivo, senha de banco restrita e CORS limitado ao domínio real.
-- Para produção, recomenda-se migrar o token do `localStorage` para cookie `HttpOnly`, `Secure` e `SameSite`, com estratégia CSRF adequada.
 
-## Documentação e evidências
-- `docs/RNF.md`: requisitos não funcionais mensuráveis.
-- `docs/Dossie_Bloco1.md`: dossiê inicial da Sprint 1.
-- `docs/STACK_TECNOLOGICA.md`: justificativa da stack.
-- `docs/architecture-techos.png`: diagrama de arquitetura.
-- `docs/der-techos.png`: diagrama entidade-relacionamento.
-- `docs/RELATORIO_QUALIDADE.md`: modelo para registrar métricas reais.
-- `docs/DEPLOY.md`: procedimento para publicar em nuvem.
-- `docs/ENTREGAS_GITHUB.md`: roteiro de publicação e entrega.
+- Senhas verificadas com bcryptjs; o seed de demonstração gera hash com custo 10.
+- JWT exigido nas rotas privadas.
+- Segredo JWT obtido por variável de ambiente.
+- Consultas ao MySQL parametrizadas.
+- Helmet, CORS e limitação de requisições na rota de login.
+- `.env` deve permanecer fora do versionamento.
+- Para uso em produção, utilizar HTTPS, segredo JWT forte e exclusivo, credenciais de banco restritas e CORS limitado ao domínio autorizado.
+- A interface utiliza `localStorage` para o token; para produção, recomenda-se avaliar cookies `HttpOnly`, `Secure` e `SameSite` e proteção CSRF adequada.
 
-## Limitações conhecidas / tarefas de finalização
-1. Criar repositório GitHub público e enviar este conteúdo.
-2. Criar Issues, Milestones e Project Kanban conforme o guia do SENAI.
-3. Executar a suíte de testes e confirmar a pipeline GitHub Actions após o push.
-4. Executar auditoria Lighthouse e anexar print real; não há pontuação fictícia incluída.
-5. Medir carga/cobertura e preencher o relatório com dados observados.
-6. Fazer deploy real com HTTPS, testar o sistema em produção e inserir a URL no topo deste README.
-7. Criar Releases das quatro Sprints e submeter os links no Classroom.
+## Documentação e artefatos
+
+Os principais arquivos de documentação estão em `docs/`, incluindo:
+
+- `RNF.md` e `STACK_TECNOLOGICA.md` — requisitos e tecnologias.
+- `Dossie_Bloco1.md`, `ESTIMATIVAS.md` e `DEV_CHARTER.md` — documentação de concepção e planejamento.
+- `architecture-techos.png` e `der-techos.png` — diagramas de arquitetura e dados.
+- `schema.sql` e `seed.sql` — estrutura e dados demonstrativos do banco.
+- `openapi.yaml` e `techosapi.postman_collection.json` — documentação e coleção da API.
+- `RELATORIO_TESTES.md`, `RELATORIO_SEGURANCA.md`, `RELATORIO_QUALIDADE.md` e `RELATORIO_VALIDACAO_API.md` — registros de testes e verificações.
+- `VALIDACAO_LOCAL.md` e `ROTEIRO_DEMO.md` — validação local e demonstração.
+- `DEPLOY.md` — instruções para publicação.
+
+## Situação da entrega acadêmica
+
+- Aplicação executada e validada em ambiente local.
+- Banco MySQL local e dados de demonstração preparados.
+- Quatro testes automatizados aprovados na execução registrada.
+- Swagger UI integrado ao backend.
+- GitHub Actions executado com sucesso.
+- Relatórios de testes, segurança, qualidade e validação documentados.
+- **Deploy público com HTTPS não realizado.** A aplicação permanece documentada para execução local; portanto, não há URL de produção.
+- **Auditoria Lighthouse não realizada nesta etapa.** Não há pontuação de acessibilidade ou boas práticas declarada como aprovada.
+
+A conclusão do deploy HTTPS e da auditoria Lighthouse depende de execução e validação específicas; não são considerados concluídos neste repositório.
 
 ## Créditos acadêmicos
-SENAI PE — Unidade Belo Jardim  
-Curso Técnico em Desenvolvimento de Sistemas  
-Docente responsável: Ryan Oliveira
+
+**Aluno:** José Elivelton  
+**Instituição:** SENAI PE — Unidade Belo Jardim  
+**Curso:** Técnico em Desenvolvimento de Sistemas  
+**Docente responsável:** Ryan Oliveira
