@@ -1,175 +1,624 @@
 openapi: 3.0.3
 info:
   title: TechOS API
-  version: 1.0.0
-  description: API de gestão de clientes, equipamentos e ordens de serviço da TechServices.
+  version: 1.1.0
+  description: |
+    API REST do sistema TechOS - Gestão de Ordens de Serviço da TechServices.
+
+    Projeto acadêmico:
+    Aluno: José Elivelton
+    Instituição: SENAI Belo Jardim
+    Curso: Técnico em Desenvolvimento de Sistemas
+    Docente: Ryan Oliveira
+
+    A API permite gerenciar clientes, equipamentos e ordens de serviço,
+    utilizando autenticação JWT e persistência em banco de dados MySQL.
 servers:
   - url: http://localhost:3000/api
-    description: Ambiente local
+    description: Ambiente de desenvolvimento local
+tags:
+  - name: Saúde
+    description: Disponibilidade da API
+  - name: Autenticação
+    description: Login e identificação do usuário autenticado
+  - name: Dashboard
+    description: Indicadores do sistema
+  - name: Clientes
+    description: Gerenciamento de clientes
+  - name: Equipamentos
+    description: Gerenciamento de equipamentos
+  - name: Ordens de Serviço
+    description: Abertura, consulta e gerenciamento de ordens de serviço
 security:
   - bearerAuth: []
+paths:
+  /health:
+    get:
+      tags: [Saúde]
+      security: []
+      summary: Verificar disponibilidade da API
+      responses:
+        '200':
+          description: API operacional
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelope'
+              example:
+                sucesso: true
+                dados:
+                  status: online
+                mensagem: TechOS API operacional.
+  /auth/login:
+    post:
+      tags: [Autenticação]
+      security: []
+      summary: Autenticar usuário
+      description: Valida as credenciais e retorna um token JWT.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              email: admin@techos.local
+              senha: sua_senha
+      responses:
+        '200':
+          description: Login realizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelope'
+              example:
+                sucesso: true
+                dados:
+                  token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                  usuario:
+                    id: 1
+                    nome: Administrador TechOS
+                    email: admin@techos.local
+                    perfil: ADMIN
+                mensagem: Login realizado.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /auth/me:
+    get:
+      tags: [Autenticação]
+      summary: Consultar usuário autenticado
+      description: Retorna as informações presentes no token JWT validado.
+      responses:
+        '200':
+          description: Usuário autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelope'
+              example:
+                sucesso: true
+                dados:
+                  sub: 1
+                  nome: Administrador TechOS
+                  email: admin@techos.local
+                  perfil: ADMIN
+                mensagem: Usuário autenticado.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /dashboard:
+    get:
+      tags: [Dashboard]
+      summary: Consultar indicadores do painel
+      description: Retorna totais de ordens de serviço, clientes e ordens recentes.
+      responses:
+        '200':
+          description: Indicadores retornados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardResponse'
+              example:
+                sucesso: true
+                dados:
+                  ordens:
+                    total: 10
+                    abertas: 3
+                    emAndamento: 4
+                    concluidas: 3
+                  totalClientes: 5
+                  recentes: []
+                mensagem: Operação realizada com sucesso.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /clientes:
+    get:
+      tags: [Clientes]
+      summary: Listar clientes
+      responses:
+        '200':
+          description: Lista de clientes retornada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelope'
+              example:
+                sucesso: true
+                dados:
+                  - id: 1
+                    nome: Indústria Pernambucana Ltda
+                    telefone: '(81) 99999-1111'
+                    email: contato@industria.local
+                    criadoEm: '2026-11-30T12:00:00.000Z'
+                mensagem: Operação realizada com sucesso.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Clientes]
+      summary: Cadastrar cliente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClienteInput'
+            example:
+              nome: Comércio Belo Jardim S/A
+              telefone: '(81) 98888-2222'
+              email: contato@comercio.local
+      responses:
+        '201':
+          $ref: '#/components/responses/Created'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /clientes/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IdPath'
+    get:
+      tags: [Clientes]
+      summary: Consultar cliente por ID
+      responses:
+        '200':
+          $ref: '#/components/responses/Success'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Clientes]
+      summary: Atualizar cliente
+      description: Nome e telefone são obrigatórios na atualização.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClienteInput'
+            example:
+              nome: Comércio Belo Jardim Atualizado
+              telefone: '(81) 97777-2222'
+              email: contato@comercio.local
+      responses:
+        '200':
+          $ref: '#/components/responses/Success'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Clientes]
+      summary: Remover cliente
+      responses:
+        '200':
+          $ref: '#/components/responses/Success'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /equipamentos:
+    get:
+      tags: [Equipamentos]
+      summary: Listar equipamentos
+      responses:
+        '200':
+          $ref: '#/components/responses/Success'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Equipamentos]
+      summary: Cadastrar equipamento
+      description: O cliente informado precisa existir no banco de dados.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EquipamentoInput'
+            example:
+              clienteId: 1
+              modelo: Notebook Dell Latitude
+              numeroSerie: NOTE-2026-001
+      responses:
+        '201':
+          $ref: '#/components/responses/Created'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /equipamentos/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IdPath'
+    put:
+      tags: [Equipamentos]
+      summary: Atualizar equipamento
+      description: Cliente e modelo são obrigatórios na atualização.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EquipamentoInput'
+            example:
+              clienteId: 1
+              modelo: Notebook Dell Latitude 5440
+              numeroSerie: NOTE-2026-001
+      responses:
+        '200':
+          $ref: '#/components/responses/Success'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Equipamentos]
+      summary: Remover equipamento
+      responses:
+        '200':
+          $ref: '#/components/responses/Success'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /os:
+    get:
+      tags: [Ordens de Serviço]
+      summary: Listar ordens de serviço
+      parameters:
+        - name: status
+          in: query
+          required: false
+          description: Filtra as ordens pelo status.
+          schema:
+            type: string
+            enum: [ABERTA, EM_ANDAMENTO, CONCLUIDA]
+      responses:
+        '200':
+          $ref: '#/components/responses/Success'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Ordens de Serviço]
+      summary: Abrir ordem de serviço
+      description: |
+        Cria uma ordem de serviço. O cliente e o equipamento precisam existir
+        e o equipamento precisa pertencer ao cliente informado.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrdemServicoInput'
+            example:
+              clienteId: 1
+              equipamentoId: 1
+              descricaoDefeito: Equipamento não liga.
+              status: ABERTA
+              valorServico: 150.00
+      responses:
+        '201':
+          $ref: '#/components/responses/Created'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /os/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IdPath'
+    get:
+      tags: [Ordens de Serviço]
+      summary: Consultar ordem de serviço
+      responses:
+        '200':
+          $ref: '#/components/responses/Success'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Ordens de Serviço]
+      summary: Atualizar ordem de serviço
+      description: |
+        Atualiza parcialmente uma ordem. Informe pelo menos um dos campos
+        permitidos: status, tecnicoId, valorServico ou descricaoDefeito.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrdemServicoUpdate'
+            example:
+              status: EM_ANDAMENTO
+              valorServico: 250.00
+      responses:
+        '200':
+          $ref: '#/components/responses/Success'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Ordens de Serviço]
+      summary: Remover ordem de serviço
+      responses:
+        '200':
+          $ref: '#/components/responses/Success'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
+  parameters:
+    IdPath:
+      name: id
+      in: path
+      required: true
+      description: Identificador numérico do registro.
+      schema:
+        type: integer
+        minimum: 1
+      example: 1
   schemas:
-    Envelope:
+    ApiEnvelope:
       type: object
+      required: [sucesso, dados, mensagem]
       properties:
-        sucesso: { type: boolean }
-        dados: { nullable: true }
-        mensagem: { type: string }
+        sucesso:
+          type: boolean
+          example: true
+        dados:
+          description: Conteúdo retornado pela operação; o formato depende do endpoint.
+        mensagem:
+          type: string
+          example: Operação realizada com sucesso.
+    ErrorEnvelope:
+      type: object
+      required: [sucesso, dados, mensagem]
+      properties:
+        sucesso:
+          type: boolean
+          example: false
+        dados:
+          type: object
+          nullable: true
+          example: null
+        mensagem:
+          type: string
+          example: Dados inválidos.
+    LoginRequest:
+      type: object
+      required: [email, senha]
+      properties:
+        email:
+          type: string
+          format: email
+          example: admin@techos.local
+        senha:
+          type: string
+          format: password
+          example: sua_senha
+    ClienteInput:
+      type: object
+      required: [nome, telefone]
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 120
+          example: Comércio Belo Jardim S/A
+        telefone:
+          type: string
+          minLength: 1
+          maxLength: 20
+          example: '(81) 98888-2222'
+        email:
+          type: string
+          maxLength: 120
+          nullable: true
+          description: E-mail opcional do cliente. O controller atual não aplica validação de formato.
+          example: contato@comercio.local
+    Cliente:
+      allOf:
+        - $ref: '#/components/schemas/ClienteInput'
+        - type: object
+          required: [id]
+          properties:
+            id:
+              type: integer
+              example: 1
+            criadoEm:
+              type: string
+              format: date-time
+              description: Data de criação, presente na listagem de clientes.
+    EquipamentoInput:
+      type: object
+      required: [clienteId, modelo]
+      properties:
+        clienteId:
+          type: integer
+          minimum: 1
+          example: 1
+        modelo:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Notebook Dell Latitude
+        numeroSerie:
+          type: string
+          maxLength: 80
+          nullable: true
+          example: NOTE-2026-001
+    Equipamento:
+      allOf:
+        - $ref: '#/components/schemas/EquipamentoInput'
+        - type: object
+          required: [id]
+          properties:
+            id:
+              type: integer
+              example: 1
+            cliente:
+              type: string
+              description: Nome do cliente, presente na listagem.
+    StatusOS:
+      type: string
+      enum: [ABERTA, EM_ANDAMENTO, CONCLUIDA]
+      example: ABERTA
     OrdemServicoInput:
       type: object
       required: [clienteId, equipamentoId, descricaoDefeito]
       properties:
-        clienteId: { type: integer, example: 1 }
-        equipamentoId: { type: integer, example: 1 }
-        descricaoDefeito: { type: string, example: Equipamento não liga }
-        valorServico: { type: number, minimum: 0, example: 150.00 }
-paths:
-  /health:
-    get:
-      security: []
-      summary: Verifica a disponibilidade da API
-      responses:
-        '200': { description: API operacional }
-  /auth/login:
-    post:
-      security: []
-      summary: Autentica usuário e retorna JWT
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
+        clienteId:
+          type: integer
+          minimum: 1
+          example: 1
+        equipamentoId:
+          type: integer
+          minimum: 1
+          example: 1
+        tecnicoId:
+          type: integer
+          nullable: true
+          example: 2
+        descricaoDefeito:
+          type: string
+          minLength: 1
+          example: Equipamento não liga.
+        status:
+          $ref: '#/components/schemas/StatusOS'
+        valorServico:
+          type: number
+          minimum: 0
+          default: 0
+          example: 150.00
+    OrdemServicoUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        status:
+          $ref: '#/components/schemas/StatusOS'
+        tecnicoId:
+          type: integer
+          nullable: true
+          example: 2
+        valorServico:
+          type: number
+          minimum: 0
+          example: 250.00
+        descricaoDefeito:
+          type: string
+          minLength: 1
+          example: Equipamento não liga após atualização.
+    DashboardResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          properties:
+            dados:
               type: object
-              required: [email, senha]
               properties:
-                email: { type: string, format: email }
-                senha: { type: string, format: password }
-      responses:
-        '200': { description: Login realizado }
-        '401': { description: Credenciais inválidas }
-        '400': { description: Dados obrigatórios ausentes }
-  /auth/me:
-    get:
-      summary: Retorna o usuário autenticado
-      responses:
-        '200': { description: Usuário autenticado }
-        '401': { description: Token ausente ou inválido }
-  /dashboard:
-    get:
-      summary: Retorna indicadores do painel
-      responses:
-        '200': { description: Indicadores retornados }
-        '401': { description: Não autenticado }
-  /clientes:
-    get:
-      summary: Lista clientes
-      responses:
-        '200': { description: Lista de clientes }
-    post:
-      summary: Cadastra cliente
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [nome, telefone]
-              properties:
-                nome: { type: string }
-                telefone: { type: string }
-                email: { type: string, format: email, nullable: true }
-      responses:
-        '201': { description: Cliente cadastrado }
-        '400': { description: Dados inválidos }
-  /clientes/{id}:
-    parameters:
-      - { name: id, in: path, required: true, schema: { type: integer } }
-    get:
-      summary: Consulta cliente por ID
-      responses:
-        '200': { description: Cliente encontrado }
-        '404': { description: Cliente não encontrado }
-    put:
-      summary: Atualiza cliente
-      responses:
-        '200': { description: Cliente atualizado }
-        '404': { description: Cliente não encontrado }
-    delete:
-      summary: Remove cliente
-      responses:
-        '200': { description: Cliente removido }
-        '404': { description: Cliente não encontrado }
-  /equipamentos:
-    get:
-      summary: Lista equipamentos
-      responses:
-        '200': { description: Lista retornada }
-    post:
-      summary: Cadastra equipamento
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [clienteId, modelo]
-              properties:
-                clienteId: { type: integer }
-                modelo: { type: string }
-                numeroSerie: { type: string, nullable: true }
-      responses:
-        '201': { description: Equipamento cadastrado }
-        '400': { description: Dados inválidos }
-  /equipamentos/{id}:
-    parameters:
-      - { name: id, in: path, required: true, schema: { type: integer } }
-    put:
-      summary: Atualiza equipamento
-      responses:
-        '200': { description: Equipamento atualizado }
-    delete:
-      summary: Remove equipamento
-      responses:
-        '200': { description: Equipamento removido }
-  /os:
-    get:
-      summary: Lista ordens de serviço
-      parameters:
-        - { name: status, in: query, required: false, schema: { type: string, enum: [ABERTA, EM_ANDAMENTO, CONCLUIDA] } }
-      responses:
-        '200': { description: Lista de ordens }
-    post:
-      summary: Abre ordem de serviço
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/OrdemServicoInput' }
-      responses:
-        '201': { description: Ordem criada }
-        '400': { description: Dados inválidos }
-  /os/{id}:
-    parameters:
-      - { name: id, in: path, required: true, schema: { type: integer } }
-    get:
-      summary: Consulta ordem de serviço
-      responses:
-        '200': { description: Ordem encontrada }
-        '404': { description: Ordem não encontrada }
-    put:
-      summary: Atualiza status, técnico, valor ou descrição da ordem
-      responses:
-        '200': { description: Ordem atualizada }
-        '400': { description: Dados inválidos }
-        '404': { description: Ordem não encontrada }
-    delete:
-      summary: Remove ordem de serviço
-      responses:
-        '200': { description: Ordem removida }
-        '404': { description: Ordem não encontrada }
+                ordens:
+                  type: object
+                  properties:
+                    total:
+                      type: integer
+                    abertas:
+                      type: integer
+                    emAndamento:
+                      type: integer
+                    concluidas:
+                      type: integer
+                totalClientes:
+                  type: integer
+                recentes:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      cliente:
+                        type: string
+                      equipamento:
+                        type: string
+                      status:
+                        $ref: '#/components/schemas/StatusOS'
+                      criadoEm:
+                        type: string
+                        format: date-time
+  responses:
+    Success:
+      description: Operação realizada com sucesso.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiEnvelope'
+    Created:
+      description: Registro criado com sucesso.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiEnvelope'
+    BadRequest:
+      description: Dados inválidos ou referência relacionada inexistente.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Unauthorized:
+      description: Token ausente, inválido ou expirado.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    NotFound:
+      description: Registro não encontrado.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    InternalServerError:
+      description: Erro interno do servidor.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
