@@ -1,3 +1,4 @@
+![TechOS CI](https://github.com/elivelton-jo/techos-senai-belo-jardim/actions/workflows/ci.yml/badge.svg?branch=main)
 # TechOS — Gestão de Ordens de Serviço
 
 Projeto acadêmico desenvolvido para a Unidade Curricular **Desenvolvimento de Sistemas — SENAI PE, Unidade Belo Jardim**.  
