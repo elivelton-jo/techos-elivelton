@@ -11,16 +11,40 @@ Comando: `npm test`
 Resultado observado: **[preencher com o resultado real do terminal]**
 
 ## Teste de carga — RNF01
-Comando sugerido após iniciar a aplicação e autenticar um endpoint de teste: `npx autocannon -c 20 -d 5 http://localhost:3000/api/health`
+
+**Aluno:** José Elivelton  
+**Instituição:** SENAI Belo Jardim  
+**Ferramenta:** Autocannon  
+**Endpoint testado:** GET /api/health
+
+**Comando executado:**
+`npx autocannon -c 20 -d 5 http://localhost:3000/api/health`
 
 | Métrica | Resultado real |
-|---|---|
-| Concorrência | [preencher] |
-| Duração | [preencher] |
-| Latência média | [preencher] ms |
-| p95 | [preencher] ms |
-| Requisições/segundo | [preencher] |
+|---|---:|
+| Concorrência | 20 conexões simultâneas |
+| Duração | 5,03 segundos |
+| Latência média | 0,77 ms |
+| p95 | Não informado nesta execução |
+| Requisições/segundo | 15.935,2 req/s |
 
+### Métricas complementares
+
+- Total de requisições: aproximadamente 80.000.
+- Latência máxima: 65 ms.
+- Percentil 97,5: 3 ms.
+- Percentil 99: 4 ms.
+- Desvio padrão da latência: 1,38 ms.
+
+### Análise dos resultados
+
+O teste foi realizado localmente, simulando 20 conexões simultâneas durante aproximadamente 5 segundos.
+
+A API apresentou latência média de 0,77 ms e processou aproximadamente 15.935 requisições por segundo no endpoint de disponibilidade.
+
+Os resultados demonstram bom desempenho do endpoint testado no ambiente local. Entretanto, essa medição não representa todos os endpoints da aplicação nem comprova integralmente o requisito RNF01 de desempenho sob 50 requisições simultâneas.
+
+**Observação:** o percentil 95 não foi informado pelo Autocannon nesta execução, portanto não foi estimado.
 ## Cobertura
 Executar `node --test --experimental-test-coverage` e transcrever os percentuais apresentados pelo Node.js.
 
