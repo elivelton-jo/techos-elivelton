@@ -1,121 +1,203 @@
-# Relatório de qualidade — TechOS
-
-## Ambiente avaliado
-- Data da execução: **[preencher após executar]**
-- Node.js / MySQL / sistema operacional: **[preencher]**
-- Versão/commit do projeto: **[preencher]**
-
-## Testes automatizados
-Comando: `npm test`
-
-Resultado observado: **[preencher com o resultado real do terminal]**
-
-## Teste de carga — RNF01
+# RELATÓRIO DE QUALIDADE DE SOFTWARE — TECHOS
 
 **Aluno:** José Elivelton  
-**Instituição:** SENAI Belo Jardim  
+**Instituição:** SENAI PE — Unidade Belo Jardim  
+**Curso:** Técnico em Desenvolvimento de Sistemas  
+**Unidade Curricular:** Desenvolvimento de Sistemas  
+**Docente Responsável:** Ryan Oliveira  
+**Projeto:** TechOS — Sistema de Gestão de Ordens de Serviço  
+**Data dos testes:** 02/12/2026
+
+---
+
+## 1. OBJETIVO
+
+Este relatório apresenta os resultados dos testes automatizados, da análise de cobertura de código e do teste de desempenho realizados no sistema TechOS.
+
+O objetivo é avaliar aspectos relacionados à qualidade, confiabilidade e desempenho da API, identificando oportunidades de melhoria no software.
+
+## 2. AMBIENTE AVALIADO
+
+| Parâmetro | Especificação |
+|---|---|
+| Sistema operacional | Windows |
+| Terminal | Windows PowerShell |
+| Node.js | 24.16.0 |
+| Banco de dados | MySQL — XAMPP |
+| Backend | Node.js e Express |
+| Testes automatizados | Node.js Test Runner |
+| Teste de carga | Autocannon |
+| Ambiente de execução | Local |
+
+**Versão/commit avaliado:** branch main. Hash específico do commit da execução não registrado.
+
+## 3. TESTES AUTOMATIZADOS
+
+Os testes automatizados foram executados utilizando o Node.js Test Runner.
+
+**Comando executado:**
+
+`node --test --experimental-test-coverage`
+
+### 3.1 Resultados da execução
+
+| Indicador | Resultado |
+|---|---:|
+| Total de testes | 4 |
+| Testes aprovados | 4 |
+| Testes reprovados | 0 |
+| Testes cancelados | 0 |
+| Testes ignorados | 0 |
+| Tempo total de execução | 620,14 ms |
+
+### 3.2 Casos de teste realizados
+
+| Teste | Resultado |
+|---|---|
+| Login com credenciais válidas e geração de JWT | Aprovado |
+| Login com credenciais inválidas | Aprovado |
+| Bloqueio de rota protegida sem token JWT | Aprovado |
+| Criação e listagem de Ordem de Serviço | Aprovado |
+
+**Resultado:** todos os quatro testes automatizados foram aprovados.
+
+## 4. ANÁLISE DE COBERTURA DE CÓDIGO
+
+A análise de cobertura foi realizada pelo próprio mecanismo de testes do Node.js, utilizando a opção `--experimental-test-coverage`.
+
+### 4.1 Resultados gerais
+
+| Métrica | Cobertura obtida |
+|---|---:|
+| Cobertura de linhas | 73,07% |
+| Cobertura de ramificações | 63,51% |
+| Cobertura de funções | 34,78% |
+
+### 4.2 Análise dos resultados
+
+A cobertura de linhas alcançou 73,07%, demonstrando que boa parte do código-fonte foi executada durante os testes.
+
+A cobertura de ramificações foi de 63,51%, indicando que algumas condições e caminhos alternativos ainda precisam de testes adicionais.
+
+A cobertura de funções atingiu 34,78%, revelando oportunidades de ampliação da suíte de testes, principalmente nos repositórios, modelos e operações dos controladores.
+
+### 4.3 Pontos identificados para melhoria
+
+- Ampliar os testes dos métodos de cadastro, atualização e exclusão.
+- Criar testes adicionais para os repositórios de acesso ao MySQL.
+- Verificar cenários de erros e dados inválidos.
+- Aumentar a cobertura das funções dos controladores.
+- Testar situações alternativas de autenticação e autorização.
+
+## 5. TESTE DE CARGA — RNF01
+
+O teste de desempenho foi realizado utilizando a ferramenta Autocannon, simulando requisições simultâneas ao endpoint de disponibilidade da API.
+
 **Ferramenta:** Autocannon  
 **Endpoint testado:** GET /api/health
 
 **Comando executado:**
+
 `npx autocannon -c 20 -d 5 http://localhost:3000/api/health`
+
+### 5.1 Configuração do teste
+
+| Parâmetro | Configuração |
+|---|---|
+| Concorrência | 20 conexões simultâneas |
+| Duração configurada | 5 segundos |
+| Duração medida | 5,03 segundos |
+| Endpoint | /api/health |
+| Ambiente | Local |
+
+### 5.2 Resultados reais
 
 | Métrica | Resultado real |
 |---|---:|
 | Concorrência | 20 conexões simultâneas |
 | Duração | 5,03 segundos |
 | Latência média | 0,77 ms |
-| p95 | Não informado nesta execução |
+| p95 | Não disponibilizado nesta execução |
 | Requisições/segundo | 15.935,2 req/s |
 
-### Métricas complementares
-
-- Total de requisições: aproximadamente 80.000.
-- Latência máxima: 65 ms.
-- Percentil 97,5: 3 ms.
-- Percentil 99: 4 ms.
-- Desvio padrão da latência: 1,38 ms.
-
-### Análise dos resultados
-
-O teste foi realizado localmente, simulando 20 conexões simultâneas durante aproximadamente 5 segundos.
-
-A API apresentou latência média de 0,77 ms e processou aproximadamente 15.935 requisições por segundo no endpoint de disponibilidade.
-
-Os resultados demonstram bom desempenho do endpoint testado no ambiente local. Entretanto, essa medição não representa todos os endpoints da aplicação nem comprova integralmente o requisito RNF01 de desempenho sob 50 requisições simultâneas.
-
-**Observação:** o percentil 95 não foi informado pelo Autocannon nesta execução, portanto não foi estimado.
-## Cobertura
-Executar `node --test --experimental-test-coverage` e transcrever os percentuais apresentados pelo Node.js.
-
-## Conclusão e melhorias
-[Descrever gargalos observados, correções realizadas e nova medição.]
-
-> Os campos permanecem em aberto para evitar inventar medições. O relatório só deve ser marcado como concluído depois da execução no ambiente real.
-
----
-
-# COMPLEMENTO — RESULTADOS DOS TESTES DE QUALIDADE
-
-**Aluno:** José Elivelton  
-**Instituição:** SENAI Belo Jardim  
-**Curso:** Técnico em Desenvolvimento de Sistemas  
-**Docente:** Ryan Oliveira  
-**Data:** 02/12/2026
-
-## 1. Testes automatizados
-
-Ferramenta: Node.js Test Runner.
-
-Comando utilizado: `node --test --experimental-test-coverage`
-
-- Total de testes: 4.
-- Aprovados: 4.
-- Reprovados: 0.
-
-## 2. Cobertura de código
+### 5.3 Métricas complementares
 
 | Métrica | Resultado |
 |---|---:|
-| Cobertura de linhas | 73,07% |
-| Cobertura de ramificações | 63,51% |
-| Cobertura de funções | 34,78% |
+| Total de requisições | Aproximadamente 80.000 |
+| Latência máxima | 65 ms |
+| Percentil 97,5 | 3 ms |
+| Percentil 99 | 4 ms |
+| Desvio padrão da latência | 1,38 ms |
+| Volume de dados recebidos | 77,1 MB |
 
-A análise identificou partes do sistema que ainda não possuem cobertura suficiente, especialmente operações de persistência, funções dos repositórios e alguns caminhos dos controllers.
+### 5.4 Análise de desempenho
 
-Recomenda-se ampliar os testes automatizados para aumentar a cobertura.
+Durante o teste, a API apresentou latência média de 0,77 milissegundos, processando aproximadamente 15.935 requisições por segundo.
 
-## 3. Teste de desempenho
+O resultado indica boa capacidade de resposta do endpoint de disponibilidade no ambiente local utilizado.
 
-Ferramenta: Autocannon.
+Entretanto, o teste foi realizado com 20 conexões simultâneas e exclusivamente no endpoint `/api/health`. Portanto, não representa uma avaliação completa de todos os módulos da aplicação e não comprova integralmente o requisito RNF01, que prevê 50 requisições simultâneas.
 
-Endpoint testado: GET /api/health
+O percentil 95 não foi apresentado na saída original do Autocannon e, por isso, não foi estimado.
 
-Configuração:
-- 20 conexões simultâneas.
-- Duração de 5 segundos.
+## 6. FERRAMENTAS UTILIZADAS
 
-Resultados:
-- Aproximadamente 80.000 requisições em 5,03 segundos.
-- Média de 15.935,2 requisições por segundo.
-- Latência média de 0,77 ms.
-- Latência máxima de 65 ms.
-- Latência no percentil 99 de 4 ms.
+| Ferramenta | Finalidade |
+|---|---|
+| Node.js Test Runner | Execução dos testes automatizados |
+| Autocannon | Simulação de requisições simultâneas |
+| Visual Studio Code | Ambiente de desenvolvimento |
+| Git e GitHub | Versionamento e armazenamento do projeto |
+| GitHub Actions | Integração contínua e execução automática dos testes |
+| MySQL Workbench | Gerenciamento do banco de dados |
 
-## 4. Análise dos resultados
+## 7. INTEGRAÇÃO CONTÍNUA — CI
 
-O teste automatizado apresentou aprovação nos quatro casos executados.
+O projeto possui uma pipeline de Integração Contínua configurada por meio do GitHub Actions.
 
-O teste de desempenho demonstrou baixa latência no endpoint de disponibilidade da API durante a execução local.
+O arquivo responsável pela automação é:
 
-A cobertura de linhas foi de 73,07%, enquanto a cobertura de funções foi de 34,78%, indicando a necessidade de ampliar a suíte de testes.
+`.github/workflows/ci.yml`
 
-Os resultados são referentes ao ambiente local e ao endpoint de saúde. Não representam uma medição completa de todos os módulos ou do ambiente de produção.
+A pipeline está configurada para ser executada automaticamente em eventos de push e pull request.
 
-## 5. Conclusão
+As etapas incluem:
 
-O TechOS apresentou resultados positivos na primeira avaliação automatizada de qualidade e desempenho.
+1. Obtenção do código-fonte do repositório.
+2. Configuração do ambiente Node.js.
+3. Instalação das dependências.
+4. Execução dos testes automatizados.
 
-Foram identificadas oportunidades de melhoria na cobertura de testes, que poderão ser trabalhadas em futuras versões do sistema.
+A execução da pipeline foi verificada no GitHub Actions e apresentou resultado aprovado (Success).
 
-**Responsável pelo projeto: José Elivelton.**
+## 8. LIMITAÇÕES E OPORTUNIDADES DE MELHORIA
+
+Durante a avaliação foram identificados pontos que podem ser aprimorados:
+
+- Aumentar a cobertura de funções e ramificações.
+- Ampliar os testes dos módulos de persistência e controladores.
+- Realizar testes de carga com 50 conexões simultâneas.
+- Avaliar o desempenho dos endpoints que consultam o banco MySQL.
+- Executar auditoria de acessibilidade pelo Google Lighthouse.
+- Realizar testes adicionais em ambiente de produção após eventual hospedagem.
+
+A auditoria Lighthouse e a publicação em hospedagem HTTPS não foram realizadas nesta etapa.
+
+## 9. CONCLUSÃO
+
+Os testes realizados demonstraram resultados positivos para o funcionamento da API do TechOS.
+
+A suíte automatizada apresentou quatro testes aprovados e nenhuma falha. A análise de cobertura identificou 73,07% de cobertura de linhas, 63,51% de ramificações e 34,78% de funções.
+
+No teste de carga, o endpoint de disponibilidade apresentou latência média de 0,77 ms e aproximadamente 15.935 requisições por segundo, considerando 20 conexões simultâneas no ambiente local.
+
+A integração contínua também foi executada com sucesso no GitHub Actions, contribuindo para o acompanhamento da qualidade do código durante o desenvolvimento.
+
+Conclui-se que o TechOS apresenta uma base funcional e testada, embora ainda existam oportunidades de melhoria na cobertura de testes, na acessibilidade e na validação de desempenho dos demais endpoints.
+
+---
+
+**Responsável pelo desenvolvimento:** José Elivelton  
+**Instituição:** SENAI PE — Unidade Belo Jardim  
+**Docente Responsável:** Ryan Oliveira
